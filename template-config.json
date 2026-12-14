@@ -112,11 +112,6 @@
           "description": "Redis for the job queue and cache; wired to the bundled Redis, leave as is.",
           "isOptional": false
         },
-        "BACKGROUND_PROCESSING_CONCURRENCY": {
-          "defaultValue": "2",
-          "description": "Background job threads (imports, stats, tracks). Upstream's default; raise it with more memory and CPU.",
-          "isOptional": false
-        },
         "STORE_GEODATA": {
           "defaultValue": "true",
           "description": "Keep reverse-geocoding results (place names) once a geocoding provider is set up.",

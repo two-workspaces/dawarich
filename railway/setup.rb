@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Railway wrapper, run with `rails runner` after the migrations on every boot:
+# Railway wrapper, run by `rake railway:setup` (railway.rake) after the migrations on every boot:
 #   1. while the database has no user, create the admin from ADMIN_EMAIL / ADMIN_PASSWORD.
 #      This runs before upstream's seeds, whose first step creates demo@dawarich.app with a
 #      published password whenever the users table is empty, so that account is never made.

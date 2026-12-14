@@ -15,7 +15,7 @@
 set -u
 R=/usr/local/share/railway
 NOTICE=/tmp/railway-notice.txt
-MIN_MB="${DAWARICH_MIN_MEMORY_MB:-400}"
+MIN_MB="${DAWARICH_MIN_MEMORY_MB:-450}"
 DB_WAIT_SEC="${DB_WAIT_SEC:-120}"
 export PORT="${PORT:-3000}"
 APP_PATH="${APP_PATH:-/var/app}"
@@ -62,6 +62,15 @@ if [ "$lim" != max ] && [ "$lim" -lt $((MIN_MB * 1024 * 1024)) ]; then
 
 Raise the memory limit of this service in Railway (Settings, Resources) and redeploy."
 fi
+
+# Under 1 GB (Railway's Free plan gives 0.5 GB): YJIT's compiled code and two job threads were
+# the difference between finishing a 60,000-point import and being killed at 0.5 GB.
+if [ "$lim" != max ] && [ "$lim" -lt 1000000000 ]; then
+  export RUBY_YJIT_ENABLE=0
+  : "${BACKGROUND_PROCESSING_CONCURRENCY:=1}"
+  log "memory limit $((lim / 1024 / 1024)) MB: YJIT off, ${BACKGROUND_PROCESSING_CONCURRENCY} job thread(s); 1 GB is recommended for imports"
+fi
+export BACKGROUND_PROCESSING_CONCURRENCY="${BACKGROUND_PROCESSING_CONCURRENCY:-2}"
 
 missing=""
 for v in DATABASE_HOST DATABASE_NAME DATABASE_USERNAME DATABASE_PASSWORD REDIS_URL; do
@@ -217,7 +226,9 @@ setup() {
   log "running data migrations"
   bundle exec rake data:migrate || return $?
   log "first admin and seeds"
-  bundle exec rails runner "$R/setup.rb" || return $?
+  # a rake task, not `rails runner`: rake doesn't eager-load the app, so the seeds (country,
+  # region and time-zone shapes) have more room under a 0.5 GB limit
+  bundle exec rake railway:setup || return $?
 }
 while :; do
   setup; rc=$?
