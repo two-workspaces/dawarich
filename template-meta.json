@@ -1,0 +1,7 @@
+{
+  "name": "Dawarich",
+  "short_name": "Dawarich Server",
+  "description": "Self-hosted Google Timeline alternative: location history, maps, stats",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/dawarich/main/icon.svg"
+}

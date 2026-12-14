@@ -1,0 +1,228 @@
+{
+  "buckets": {},
+  "services": {
+    "e5655470-4d3e-420f-9356-724147b6d30f": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/dawarich/main/icon.svg",
+      "name": "Dawarich",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/v1/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/dawarich",
+        "rootDirectory": null
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:3000": {
+            "port": 3000
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "87df106b-c567-4343-b0ee-b6ccdff164bc": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "3000",
+          "description": "Port Dawarich listens on; leave it at 3000.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email you sign in with. The admin account is created from it on the first boot only, while the database has no account.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the admin account (12+ characters), generated at deploy and used on the first boot only.",
+          "isOptional": false
+        },
+        "APPLICATION_HOSTS": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Domains Dawarich answers on, comma-separated. The Railway domain is always allowed; add a custom domain here and redeploy.",
+          "isOptional": false
+        },
+        "APPLICATION_PROTOCOL": {
+          "defaultValue": "https",
+          "description": "https: Railway serves the app over TLS, so sign-in cookies are marked secure.",
+          "isOptional": false
+        },
+        "TIME_ZONE": {
+          "defaultValue": "UTC",
+          "description": "Default time zone of the instance (each user can pick their own in Settings), e.g. Europe/Berlin.",
+          "isOptional": false
+        },
+        "SECRET_KEY_BASE": {
+          "defaultValue": "${{secret(128, \"0123456789abcdef\")}}",
+          "description": "Signs sign-in sessions; generated at deploy. Changing it signs everyone out.",
+          "isOptional": false
+        },
+        "OTP_ENCRYPTION_PRIMARY_KEY": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts two-factor secrets; generated at deploy. Never change it once 2FA is in use.",
+          "isOptional": false
+        },
+        "OTP_ENCRYPTION_DETERMINISTIC_KEY": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts two-factor secrets; generated at deploy. Never change it once 2FA is in use.",
+          "isOptional": false
+        },
+        "OTP_ENCRYPTION_KEY_DERIVATION_SALT": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts two-factor secrets; generated at deploy. Never change it once 2FA is in use.",
+          "isOptional": false
+        },
+        "DATABASE_HOST": {
+          "defaultValue": "${{PostGIS.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "PostGIS host on the private network; wired to the bundled PostGIS, leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_PORT": {
+          "defaultValue": "5432",
+          "description": "PostGIS port; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_USERNAME": {
+          "defaultValue": "${{PostGIS.POSTGRES_USER}}",
+          "description": "Database user; wired to the bundled PostGIS, leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_PASSWORD": {
+          "defaultValue": "${{PostGIS.POSTGRES_PASSWORD}}",
+          "description": "Database password; wired to the bundled PostGIS, leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_NAME": {
+          "defaultValue": "${{PostGIS.POSTGRES_DB}}",
+          "description": "Database name; wired to the bundled PostGIS, leave as is.",
+          "isOptional": false
+        },
+        "REDIS_URL": {
+          "defaultValue": "redis://default:${{Redis.REDIS_PASSWORD}}@${{Redis.RAILWAY_PRIVATE_DOMAIN}}:6379",
+          "description": "Redis for the job queue and cache; wired to the bundled Redis, leave as is.",
+          "isOptional": false
+        },
+        "BACKGROUND_PROCESSING_CONCURRENCY": {
+          "defaultValue": "2",
+          "description": "Background job threads (imports, stats, tracks). Upstream's default; raise it with more memory and CPU.",
+          "isOptional": false
+        },
+        "STORE_GEODATA": {
+          "defaultValue": "true",
+          "description": "Keep reverse-geocoding results (place names) once a geocoding provider is set up.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets running background jobs go back to the queue before a redeploy stops the old copy.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "The first boot creates the tables and loads country, region and time-zone shapes before Dawarich answers.",
+          "isOptional": false
+        }
+      }
+    },
+    "87c7ccc5-eef1-4048-b385-78e4dea66166": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "PostGIS",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "postgis/postgis:17-3.5-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "6120391b-1fae-4c46-9946-0d42ba76cdff": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Database superuser (PostGIS needs one to enable the extension).",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database password, generated at deploy.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "dawarich",
+          "description": "Database created on the first boot.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory: a folder inside the volume (the volume root holds lost+found).",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection string on the private network, for your own tools.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    },
+    "8696e9a9-5ebf-4305-847e-ab65debd0285": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --save 900 1 --save 300 10 --appendonly no'",
+        "healthcheckPath": null,
+        "requiredMountPath": "/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "43055073-fc54-4b50-9d99-551ca05b6d58": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated at deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets Redis write its snapshot (queued jobs) before a redeploy stops it.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
