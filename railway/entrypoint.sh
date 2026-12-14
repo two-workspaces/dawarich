@@ -231,10 +231,13 @@ setup() {
   bundle exec rake railway:setup || return $?
 }
 while :; do
-  setup; rc=$?
+  setup > >(tee /tmp/railway-setup.log) 2>&1; rc=$?
   [ $rc -eq 0 ] && break
   why="It exited with code $rc."
   [ "$rc" = 137 ] && why="It was killed (code 137), most likely for running out of memory. Give the service more memory in Settings, Resources."
+  if grep -Eq 'recovery mode|terminated abnormally|server closed the connection unexpectedly|the database system is (starting up|shutting down)' /tmp/railway-setup.log 2>/dev/null; then
+    why="The database restarted in the middle of it, which usually means the PostGIS service ran out of memory. Give PostGIS more memory in its Settings, Resources (1 GB is plenty) and check its Deploy Logs for \"terminated by signal 9\"."
+  fi
   show_notice "Dawarich's database setup failed" "$why The reason is in this service's Deploy Logs, just above the line \"[railway] setup failed\".
 
 It is tried again every minute."
