@@ -193,7 +193,7 @@
       "name": "Redis",
       "build": {},
       "deploy": {
-        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --save 900 1 --save 300 10 --appendonly no'",
+        "startCommand": "/bin/sh -c 'rm -rf /data/lost+found && exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --save 900 1 --save 300 10 --appendonly no --stop-writes-on-bgsave-error no'",
         "healthcheckPath": null,
         "requiredMountPath": "/data",
         "restartPolicyType": "ON_FAILURE",
