@@ -4,5 +4,6 @@
   "description": "Self-hosted Google Timeline alternative: location history, maps, stats",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/dawarich/main/icon.svg",
-  "id": "e95709d9-b319-43c2-98a5-de305b7b991a"
+  "id": "e95709d9-b319-43c2-98a5-de305b7b991a",
+  "published": true
 }
