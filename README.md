@@ -6,7 +6,7 @@
 
 ## About Hosting Dawarich
 
-- **Yours from the first second.** Upstream's setup creates a demo admin with a published password on an empty database. Here your admin is created from `ADMIN_EMAIL` and the generated `ADMIN_PASSWORD` before that step runs, so the demo account never exists, and public sign-up is off: you add people yourself.
+- **Yours from the first second.** Upstream lets whoever opens a new server first register as its admin. Here your admin is created from `ADMIN_EMAIL` and the generated `ADMIN_PASSWORD` before the server answers, so that page is never open, and public sign-up is off: you add people yourself.
 - **Three services.** Dawarich (the web app with its background jobs in the same process), PostGIS (Postgres with the geospatial extension Dawarich needs) and Redis (the job queue and cache). Each keeps its data on a volume: imported files and exports, the database, and queued jobs all survive redeploys and upgrades.
 - **Secrets generated.** The session secret, the three keys that encrypt two-factor secrets (so 2FA works out of the box), the admin password, and the PostGIS and Redis passwords are generated at deploy.
 - **A clear page instead of a crash loop.** If a setting is missing, PostGIS or Redis refuses the password or doesn't answer, the database has no PostGIS, or the service has too little memory, the domain shows a page that says what to fix.
@@ -58,7 +58,7 @@ Anyone with the key can add points to your account, so keep it private; **Accoun
 
 **Email.** Dawarich sends invitations and password resets by SMTP (`SMTP_SERVER`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`). Railway opens outbound SMTP on the Pro plan only; without it, add users with a password yourself.
 
-**Upgrades.** The template pins a Dawarich release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; Dawarich runs its migrations on the next boot.
+**Upgrades.** The template pins a Dawarich release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; Dawarich runs its migrations on the next boot. Since 1.26 one import file can be at most 2 GB and an account can upload 4 GB a day; set `DIRECT_UPLOAD_MAX_BYTES` on Dawarich to raise the file limit (the daily limit is twice that).
 
 ## Why Deploy Dawarich on Railway?
 

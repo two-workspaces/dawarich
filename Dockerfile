@@ -1,6 +1,6 @@
 # Dawarich from its official image (Ruby on Rails app with Sidekiq, assets precompiled).
 # Bump the tag to upgrade: the migrations run on the next boot.
-FROM freikin/dawarich:1.25.0
+FROM freikin/dawarich:1.26.6
 
 # Railway wrapper: checks, volume layout, first admin, notice page (see railway/entrypoint.sh).
 # railway.rb is a Rails initializer: client IP from Railway's X-Real-IP, and no https

@@ -2,8 +2,9 @@
 
 # Railway wrapper, run by `rake railway:setup` (railway.rake) after the migrations on every boot:
 #   1. while the database has no user, create the admin from ADMIN_EMAIL / ADMIN_PASSWORD.
-#      This runs before upstream's seeds, whose first step creates demo@dawarich.app with a
-#      published password whenever the users table is empty, so that account is never made.
+#      Since 1.26.0 upstream leaves this to a public /setup page that is open to anyone until an
+#      account exists (before that its seeds made demo@dawarich.app with a published password).
+#      The admin exists before the web server starts, so that page is never open.
 #   2. an account still on one of upstream's published demo passwords gets a random one.
 #   3. upstream's seeds (countries, time zones, regions, default tags), as its entrypoint does,
 #      with the big shape files sent to PostGIS in batches.
@@ -30,7 +31,7 @@ end
 # Upstream's seeds load the time-zone shapes (12 MB of GeoJSON) and the region shapes (4.8 MB)
 # with one SQL statement each. Parsing that inside one Postgres backend took about 350 MB and
 # got PostGIS killed under Railway's 0.5 GB limit, so the same SQL runs here on batches of
-# features. Only while the loaders are the 1.25.0 code this was written against (checksums);
+# features. Only while the loaders are the 1.25.0 code this was written against (checksums, same in 1.26.6);
 # after an upgrade that changes them, upstream's own loaders run.
 module RailwayBatchedShapes
   LOADERS = {

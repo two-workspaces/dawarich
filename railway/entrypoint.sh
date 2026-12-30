@@ -7,8 +7,8 @@
 #   3. Postgres and Redis checked first: wrong password, no PostGIS or no answer -> notice page,
 #      retried every 15 s, so Dawarich starts by itself once they answer
 #   4. empty database: ADMIN_EMAIL / ADMIN_PASSWORD must be usable before anything is created;
-#      the admin is created before upstream's seeds, which would otherwise create
-#      demo@dawarich.app with a published password
+#      the admin is created before the web server starts, because upstream's /setup page lets
+#      the first visitor become the admin while there is no account
 #   5. if Dawarich stops, a notice page says so and it is started again
 # The notice page answers 200 on every path, so the deploy stays green and shows the reason.
 # Compare with docker/web-entrypoint.sh upstream at each upgrade.
